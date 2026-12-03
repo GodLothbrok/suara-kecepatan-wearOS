@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.speedometer.cebongciater.wear'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.speedometer.cebongciater.wear"
+        minSdk 30          // Wear OS 3+ (Watch 4 Classic = Wear OS 6 / Android 16)
+        targetSdk 34
+        versionCode 2
+        versionName "1.1"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // Ditandatangani dengan debug key supaya langsung bisa di-install via adb
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "CebongSpeedWear.apk"
+        }
+    }
+}
