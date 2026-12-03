@@ -44,17 +44,19 @@ class SpeedView(context: Context) : View(context) {
     var distanceKm = 0f
     var elapsedMs = 0L
 
-    private val green = Color.rgb(48, 209, 88)
-    private val amber = Color.rgb(255, 196, 0)
-    private val red = Color.rgb(255, 69, 58)
-    private val dim = Color.rgb(150, 150, 150)
+    // Perkiraan sRGB dari warna Pantone terang (layar tidak bisa persis sama dengan tinta Pantone):
+    private val green = Color.rgb(68, 214, 44)     // Pantone 802 C
+    private val yellow = Color.rgb(254, 221, 0)    // Pantone Yellow C
+    private val orange = Color.rgb(254, 80, 0)     // Pantone Orange 021 C
+    private val red = Color.rgb(238, 39, 55)       // Pantone 1788 C
+    private val dim = Color.rgb(205, 205, 205)     // label: abu-abu terang agar tetap terbaca di bawah matahari
 
     private val rect = RectF()
 
     private val track = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
-        color = Color.rgb(38, 38, 38)
+        color = Color.rgb(70, 70, 70)
     }
     private val arc = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -151,6 +153,13 @@ class SpeedView(context: Context) : View(context) {
         return -(fm.ascent + fm.descent) / 2f
     }
 
+    private fun zoneColor(f: Float): Int = when {
+        f <= 0.5f -> green
+        f <= 0.7f -> yellow
+        f <= 0.85f -> orange
+        else -> red
+    }
+
     private fun gaugeMax(): Float = when {
         maxKmh <= 36f -> 40f
         maxKmh <= 76f -> 80f
@@ -160,7 +169,7 @@ class SpeedView(context: Context) : View(context) {
     }
 
     private fun drawSpeedPage(c: Canvas, cx: Float, cy: Float, r: Float) {
-        val sw = r * 0.07f
+        val sw = r * 0.085f
         track.strokeWidth = sw
         arc.strokeWidth = sw
         val inset = r * 0.06f + sw / 2f
@@ -169,17 +178,13 @@ class SpeedView(context: Context) : View(context) {
         c.drawArc(rect, 135f, 270f, false, track)
         val f = if (hasSpeed && !paused) (speedKmh / gaugeMax()).coerceIn(0f, 1f) else 0f
         if (f > 0.005f) {
-            arc.color = when {
-                f <= 0.5f -> green
-                f <= 0.8f -> amber
-                else -> red
-            }
+            arc.color = zoneColor(f)
             c.drawArc(rect, 135f, 270f * f, false, arc)
         }
 
         // Kecepatan
         big.textSize = r * 0.62f
-        big.color = if (paused || !hasSpeed) dim else Color.WHITE
+        big.color = if (paused || !hasSpeed) dim else zoneColor((speedKmh / gaugeMax()).coerceIn(0f, 1f))
         val txt = if (hasSpeed) speedKmh.roundToInt().toString() else "--"
         c.drawText(txt, cx, cy + baselineCenter(big) - r * 0.03f, big)
 
@@ -190,7 +195,7 @@ class SpeedView(context: Context) : View(context) {
         // Status (atas)
         status?.let {
             small.textSize = r * 0.12f
-            small.color = amber
+            small.color = yellow
             c.drawText(it, cx, cy - r * 0.48f, small)
         }
 
@@ -214,7 +219,7 @@ class SpeedView(context: Context) : View(context) {
             c.drawText(label, cx, y0, small)
 
             big.textSize = r * 0.20f
-            big.color = if (paused && i == 0) amber else Color.WHITE
+            big.color = if (paused && i == 0) yellow else Color.WHITE
             c.drawText(value, cx, y0 + r * 0.215f, big)
         }
     }
@@ -223,7 +228,7 @@ class SpeedView(context: Context) : View(context) {
         val gap = r * 0.09f
         val start = cx - gap * (PAGES - 1) / 2f
         for (i in 0 until PAGES) {
-            dot.color = if (i == page) Color.WHITE else Color.rgb(70, 70, 70)
+            dot.color = if (i == page) Color.WHITE else Color.rgb(110, 110, 110)
             c.drawCircle(start + i * gap, cy + r * 0.84f, r * 0.025f, dot)
         }
     }
